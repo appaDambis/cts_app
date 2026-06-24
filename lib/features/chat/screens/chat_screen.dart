@@ -49,10 +49,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final state = ref.watch(chatProvider);
     final theme = Theme.of(context);
 
-    // Auto-scroll when new messages arrive
+    // Auto-scroll when new messages arrive and show errors if any
     ref.listen(chatProvider, (prev, next) {
       if ((prev?.messages.length ?? 0) < next.messages.length) {
         _scrollToBottom();
+      }
+      if (next.error != null && next.error != prev?.error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.error!),
+            backgroundColor: theme.colorScheme.error,
+          ),
+        );
       }
     });
 

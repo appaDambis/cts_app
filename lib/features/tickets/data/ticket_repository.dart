@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/dio_client.dart';
@@ -10,10 +11,10 @@ class TicketRepository {
 
   TicketRepository(this._dioClient);
 
-  /// GET /tickets
-  Future<List<TicketModel>> getTickets() async {
+  /// GET /tickets/my
+  Future<List<TicketModel>> getTickets(String email) async {
     try {
-      final response = await _dioClient.dio.get(ApiConstants.tickets);
+      final response = await _dioClient.dio.get(ApiConstants.myTickets, data: {'email': email});
       final data = response.data;
 
       if (data is List) {
@@ -24,7 +25,9 @@ class TicketRepository {
       return [];
     } on DioException catch (e) {
       throw ApiException(
-        message: e.response?.data?['message']?.toString() ?? 'Failed to load tickets',
+        message:
+            e.response?.data?['message']?.toString() ??
+            'Failed to load tickets',
         statusCode: e.response?.statusCode,
       );
     }
@@ -40,7 +43,9 @@ class TicketRepository {
       return TicketModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException(
-        message: e.response?.data?['message']?.toString() ?? 'Failed to create ticket',
+        message:
+            e.response?.data?['message']?.toString() ??
+            'Failed to create ticket',
         statusCode: e.response?.statusCode,
       );
     }

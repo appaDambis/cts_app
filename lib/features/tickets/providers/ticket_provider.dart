@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/services/storage_service.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../data/ticket_repository.dart';
 import '../models/ticket_model.dart';
@@ -61,12 +62,14 @@ class TicketNotifier extends StateNotifier<TicketState> {
   TicketNotifier(this._ref) : super(const TicketState());
 
   TicketRepository get _repo => _ref.read(ticketRepositoryProvider);
+  StorageService get _storage => _ref.read(storageServiceProvider);
 
   /// Fetch all tickets from the API.
   Future<void> fetchTickets() async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final tickets = await _repo.getTickets();
+      final email = await _storage.getUserEmail() ?? '';
+      final tickets = await _repo.getTickets(email);
       state = state.copyWith(
         tickets: tickets,
         filteredTickets: _applySearch(tickets, state.searchQuery),

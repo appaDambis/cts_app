@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
+
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/dio_client.dart';
@@ -15,9 +17,45 @@ class ChatRepository {
     try {
       final response = await _dioClient.dio.post(
         ApiConstants.chat,
-        data: {'message': message},
+        data: {'que': message},
       );
-      return response.data['response'] as String? ?? 'No response received.';
+
+      final dynamic rawData = response.data;
+      if (rawData == null) {
+        return 'No response received.';
+      }
+
+      Map<String, dynamic> dataMap;
+      if (rawData is Map) {
+        dataMap = Map<String, dynamic>.from(rawData);
+      } else if (rawData is String) {
+        final trimmed = rawData.trim();
+        if (trimmed.isEmpty) {
+          return 'No response received.';
+        }
+        try {
+          final decoded = jsonDecode(trimmed);
+          if (decoded is Map) {
+            dataMap = Map<String, dynamic>.from(decoded);
+          } else {
+            return trimmed;
+          }
+        } catch (_) {
+          if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
+            return trimmed;
+          }
+          return 'Error parsing response.';
+        }
+      } else {
+        return 'Invalid response format.';
+      }
+
+      final answer = dataMap['ans'] ?? dataMap['response'] ?? dataMap['message'];
+      if (answer != null) {
+        return answer.toString();
+      }
+
+      return 'No response received.';
     } on DioException catch (e) {
       // If backend is not yet available, return a mock response.
       if (e.type == DioExceptionType.connectionError ||
@@ -25,7 +63,7 @@ class ChatRepository {
         return _mockResponse(message);
       }
       throw ApiException(
-        message: e.response?.data?['message']?.toString() ?? 'Chat request failed',
+        message: e.response?.data?['que']?.toString() ?? 'Chat request failed',
         statusCode: e.response?.statusCode,
       );
     }

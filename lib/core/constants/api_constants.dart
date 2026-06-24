@@ -8,7 +8,7 @@ class ApiConstants {
   /// For Android emulator use http://10.0.2.2:8503 to reach host localhost.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.0.100:8503',
+    defaultValue: 'http://192.168.0.109:8503',
   );
 
   // ── Auth ──
@@ -17,6 +17,7 @@ class ApiConstants {
 
   // ── Tickets ──
   static const String tickets = '/tickets';
+  static const String myTickets = '/tickets/my';
 
   // ── Chat ──
   static const String chat = '/chat';
